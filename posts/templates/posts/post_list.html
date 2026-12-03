@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мои посты</title>
+    <style>
+        body { margin: 0; font-family: Arial, sans-serif; background: #f2f4f7; color: #222; }
+        header { padding: 22px; background: #3157a4; color: white; text-align: center; }
+        main { width: min(700px, 92%); margin: 25px auto; }
+        .box, .post { background: white; padding: 18px; margin-bottom: 16px; border-radius: 8px; }
+        input, textarea { box-sizing: border-box; width: 100%; margin: 7px 0; padding: 10px; border: 1px solid #ccc; border-radius: 5px; font: inherit; }
+        textarea { min-height: 90px; resize: vertical; }
+        button, .edit-link { display: inline-block; border: 0; border-radius: 5px; padding: 9px 13px; background: #3157a4; color: white; text-decoration: none; cursor: pointer; font: inherit; }
+        .delete { background: #bb3e3e; }
+        .post h2 { margin-top: 0; }
+        .actions { display: flex; gap: 8px; }
+        .empty { color: #666; }
+    </style>
+</head>
+<body>
+    <header><h1>Мои посты</h1></header>
+    <main>
+        <section class="box">
+            <h2>{% if editing_post %}Изменить пост{% else %}Добавить пост{% endif %}</h2>
+            <form method="post" action="{% if editing_post %}{% url 'edit_post' editing_post.id %}{% else %}{% url 'post_list' %}{% endif %}">
+                {% csrf_token %}
+                <input type="text" name="title" placeholder="Заголовок" value="{{ editing_post.title|default:'' }}" required>
+                <textarea name="text" placeholder="Текст поста" required>{{ editing_post.text|default:'' }}</textarea>
+                <button type="submit">{% if editing_post %}Сохранить{% else %}Добавить{% endif %}</button>
+                {% if editing_post %}<a class="edit-link" href="{% url 'post_list' %}">Отмена</a>{% endif %}
+            </form>
+        </section>
+
+        {% for post in posts %}
+            <article class="post">
+                <h2>{{ post.title }}</h2>
+                <p>{{ post.text|linebreaksbr }}</p>
+                <div class="actions">
+                    <a class="edit-link" href="{% url 'edit_post' post.id %}">Изменить</a>
+                    <form method="post" action="{% url 'delete_post' post.id %}">
+                        {% csrf_token %}
+                        <button class="delete" type="submit">Удалить</button>
+                    </form>
+                </div>
+            </article>
+        {% empty %}
+            <p class="empty">Пока постов нет. Добавь первый!</p>
+        {% endfor %}
+    </main>
+</body>
+</html>
